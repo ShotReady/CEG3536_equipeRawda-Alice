@@ -16,11 +16,13 @@
 
 #define RVB_FORT    0xFFu
 #define RVB_ETEINT  0x00u
+#define TABLEAU_CADENCE_TICKS 10u
 
 static uint32_t     page;           /* PAGE_CONDUITE ou PAGE_CAPTEURS          */
 static uint32_t     verrou_actif, verrou_debut;
 static env_mesure_t mesure;
 static uint8_t      image_del;
+static uint32_t     cadence_tableau;
 
 /* [FOURNI] */
 void tableau_init(void)
@@ -30,6 +32,7 @@ void tableau_init(void)
     mesure.valide = 0u;
     mesure.ta_c10 = 0;
     image_del = 0u;
+    cadence_tableau = 0u;
 }
 
 /* [FOURNI] */
@@ -67,6 +70,11 @@ void tableau_step(void)
 {
     const etat_vehicule_t *v = fsm_etat();
     char l1[17], l2[17];
+
+    if (++cadence_tableau < TABLEAU_CADENCE_TICKS) {
+        return;
+    }
+    cadence_tableau = 0u;
 
     /* [FOURNI] fin du message « VERROU » */
     if (verrou_actif && (ticks_ms - verrou_debut) >= VERROU_MS) {

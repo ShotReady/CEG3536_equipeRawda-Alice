@@ -208,6 +208,13 @@ static void appliquer(auto_entree_t x)
     case AUTO_ETAT_ARRET_FEU:
     case AUTO_ETAT_ARRET_THERMIQUE:
     case AUTO_ETAT_DEFAUT:
+        if (suiv != AUTO_ETAT_DEFAUT) {
+            if (prec == AUTO_ETAT_MANUEL_AV || prec == AUTO_ETAT_AUTO_AV) {
+                prochain_sens = 0u;
+            } else if (prec == AUTO_ETAT_MANUEL_AR || prec == AUTO_ETAT_AUTO_AR) {
+                prochain_sens = 1u;
+            }
+        }
         if (etat_de(prec) == etat_de(suiv)) {
             cause = cause_de(suiv);
         } else {
